@@ -67,7 +67,7 @@ jobs:
           - Declare supportsAddedAt for ordinary playlists, including empty and historical playlists; smart playlists explicitly return false.
           - Keep creation responses consistent and preserve unknown historical timestamps.
 
-          Back up the database and existing executable before upgrading. No new database migration since custom-2026.10.13.3.
+          Based on upstream v0.65.0. Back up the database and existing executable before upgrading; this version includes upstream database migrations.
           EOF
           gh release create "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS \
             --verify-tag --title "Navidrome ${RELEASE_TAG}" --notes-file release-notes.md

@@ -2,6 +2,7 @@ import ReactJkMusicPlayer from 'navidrome-music-player'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import config, { shareInfo } from '../config'
 import { shareCoverUrl, shareDownloadUrl, shareStreamUrl } from '../utils'
+import VolumeControl from './VolumeControl'
 
 import { makeStyles } from '@material-ui/core/styles'
 import ShareLyrics from './ShareLyrics'
@@ -31,14 +32,27 @@ const useStyle = makeStyles({
       pointerEvents: (props) => props.downloading && 'none',
       opacity: (props) => props.downloading && 0.65,
     },
+    // Free space goes evenly around the volume and icon rows, so the volume
+    // row sits halfway between the play buttons and the icons
+    '& .react-jinke-music-player-mobile-toggle': {
+      flexGrow: 0,
+      paddingBottom: 0,
+    },
+    '& .react-jinke-music-player-mobile-operation': {
+      display: 'flex',
+      flexDirection: 'column',
+    },
+    '& .react-jinke-music-player-mobile-operation .items': {
+      flex: '1 1 auto',
+      flexWrap: 'wrap',
+      alignContent: 'space-evenly',
+    },
     '@media (min-width: 768px)': {
-      '& .react-jinke-music-player-mobile > div': {
-        width: 768,
-        margin: 'auto',
-      },
-      '& .react-jinke-music-player-mobile-cover': {
-        width: 'auto !important',
-      },
+      '& .react-jinke-music-player-mobile > div:not(.react-jinke-music-player-mobile-cover)':
+        {
+          width: 768,
+          margin: 'auto',
+        },
     },
   },
 })
@@ -55,6 +69,7 @@ const SharePlayer = () => {
   const updatePlayback = useCallback((info) => {
     setPlayback({ trackId: info.trackId, currentTime: info.currentTime || 0 })
   }, [])
+  const player = useRef(null)
   const classes = useStyle({
     single: shareInfo?.tracks.length === 1,
     downloading,
@@ -93,6 +108,14 @@ const SharePlayer = () => {
       DOWNLOAD_FEEDBACK_MS,
     )
   }, [])
+  // Not audio.volume: the player would keep a stale volume and restore it after a pause
+  const setVolume = useCallback(
+    (volume) => player.current?.setAudioVolume(volume),
+    [],
+  )
+  const setMuted = useCallback((muted) => {
+    if (player.current) player.current.audio.muted = muted
+  }, [])
   const options = {
     audioLists: list,
     mode: 'full',
@@ -108,6 +131,9 @@ const SharePlayer = () => {
     spaceBar: true,
     volumeFade: { fadeIn: 200, fadeOut: 200 },
     sortableOptions: { delay: 200, delayOnTouchOnly: true },
+    extendsContent: (
+      <VolumeControl onVolumeChange={setVolume} onMutedChange={setMuted} />
+    ),
   }
   return (
     <div ref={setContainer}>
@@ -115,6 +141,7 @@ const SharePlayer = () => {
         <>
           <ReactJkMusicPlayer
             {...options}
+            ref={player}
             className={classes.player}
             customDownloader={customDownloader}
             getContainer={getContainer}
