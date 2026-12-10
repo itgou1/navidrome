@@ -9,7 +9,6 @@ import (
 	"github.com/navidrome/navidrome/core/playlists"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/model/criteria"
-	"github.com/navidrome/navidrome/tests"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
@@ -48,7 +47,7 @@ var _ = Describe("GetPlaylist entry addition times", func() {
 			}},
 			"two": {ID: "two", Tracks: model.PlaylistTracks{{ID: "1", MediaFile: song, AddedAt: &second}}},
 		}}
-		router = New(&tests.MockDataStore{}, nil, nil, nil, nil, nil, nil, nil, service, nil, nil, nil, nil, nil, nil, nil)
+		router = New(struct{ model.DataStore }{}, nil, nil, nil, nil, nil, nil, nil, service, nil, nil, nil, nil, nil, nil, nil)
 	})
 
 	It("uses each playlist occurrence rather than the song's library timestamp", func() {
