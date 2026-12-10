@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import PropTypes from 'prop-types'
 import { makeStyles } from '@material-ui/core/styles'
+import useMediaQuery from '@material-ui/core/useMediaQuery'
 
 const useStyles = makeStyles({
   toggle: {
@@ -105,6 +106,7 @@ const parseShareLyrics = (lyrics) => {
 
 const ShareLyrics = ({ container, lyrics, currentTime }) => {
   const classes = useStyles()
+  const desktop = useMediaQuery('(min-width: 768px)')
   const [cover, setCover] = useState(null)
   const [visible, setVisible] = useState(false)
   const [following, setFollowing] = useState(true)
@@ -176,99 +178,123 @@ const ShareLyrics = ({ container, lyrics, currentTime }) => {
     if (parsed?.synced) setFollowing(false)
   }
   if (!cover) return null
-  return createPortal(
-    visible ? (
-      <div
-        className={classes.panel}
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
-      >
-        <div
-          ref={viewport}
-          className={classes.viewport}
-          role="region"
-          aria-label="歌词"
-          tabIndex={0}
-          onWheel={pauseFollowing}
-          onTouchMove={pauseFollowing}
-          onKeyDown={(event) => {
-            if (
-              [
-                'ArrowUp',
-                'ArrowDown',
-                'PageUp',
-                'PageDown',
-                'Home',
-                'End',
-              ].includes(event.key)
-            )
-              pauseFollowing()
-          }}
-        >
-          {lines.length ? (
-            <>
-              <div
-                className={
-                  parsed?.synced ? classes.spacer : classes.plainSpacer
-                }
-                aria-hidden="true"
-              />
-              <ol className={classes.lyrics}>
-                {lines.map((line, i) => (
-                  <li
-                    key={i}
-                    ref={i === active ? activeLine : null}
-                    aria-current={i === active ? 'true' : undefined}
-                  >
-                    {line.value || '\u00a0'}
-                  </li>
-                ))}
-              </ol>
-              <div
-                className={
-                  parsed?.synced ? classes.spacer : classes.plainSpacer
-                }
-                aria-hidden="true"
-              />
-            </>
-          ) : (
-            <div className={classes.empty}>暂无歌词</div>
-          )}
-        </div>
-        <div className={classes.actions}>
+  const player = cover.parentElement
+  const previewStart = Math.max(0, active)
+  return (
+    <>
+      {createPortal(
+        <>
+          <div className="share-library">
+            <span aria-hidden="true">♫</span>
+            {document.title}
+          </div>
+          <div className="share-verse" aria-hidden="true">
+            {desktop &&
+              !visible &&
+              lines.slice(previewStart, previewStart + 3).map((line, index) => (
+                <p key={index} data-current={index === 0 && active >= 0}>
+                  {line.value}
+                </p>
+              ))}
+          </div>
+        </>,
+        player,
+      )}
+      {createPortal(
+        visible ? (
+          <div
+            className={classes.panel}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            <div
+              ref={viewport}
+              className={classes.viewport}
+              role="region"
+              aria-label="歌词"
+              tabIndex={0}
+              onWheel={pauseFollowing}
+              onTouchMove={pauseFollowing}
+              onKeyDown={(event) => {
+                if (
+                  [
+                    'ArrowUp',
+                    'ArrowDown',
+                    'PageUp',
+                    'PageDown',
+                    'Home',
+                    'End',
+                  ].includes(event.key)
+                )
+                  pauseFollowing()
+              }}
+            >
+              {lines.length ? (
+                <>
+                  <div
+                    className={
+                      parsed?.synced ? classes.spacer : classes.plainSpacer
+                    }
+                    aria-hidden="true"
+                  />
+                  <ol className={classes.lyrics}>
+                    {lines.map((line, i) => (
+                      <li
+                        key={i}
+                        ref={i === active ? activeLine : null}
+                        aria-current={i === active ? 'true' : undefined}
+                      >
+                        {line.value || '\u00a0'}
+                      </li>
+                    ))}
+                  </ol>
+                  <div
+                    className={
+                      parsed?.synced ? classes.spacer : classes.plainSpacer
+                    }
+                    aria-hidden="true"
+                  />
+                </>
+              ) : (
+                <div className={classes.empty}>暂无歌词</div>
+              )}
+            </div>
+            <div className={classes.actions}>
+              <button
+                type="button"
+                className={classes.action}
+                aria-label="显示专辑封面"
+                onClick={() => setVisible(false)}
+              >
+                返回封面
+              </button>
+              {!following && parsed?.synced && (
+                <button
+                  type="button"
+                  className={classes.action}
+                  onClick={() => setFollowing(true)}
+                >
+                  回到当前歌词
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
           <button
             type="button"
-            className={classes.action}
-            aria-label="显示专辑封面"
-            onClick={() => setVisible(false)}
-          >
-            返回封面
-          </button>
-          {!following && parsed?.synced && (
-            <button
-              type="button"
-              className={classes.action}
-              onClick={() => setFollowing(true)}
-            >
-              回到当前歌词
-            </button>
-          )}
-        </div>
-      </div>
-    ) : (
-      <button
-        type="button"
-        className={classes.toggle}
-        aria-label="显示歌词"
-        title="点击显示歌词"
-        onClick={(event) => {
-          event.stopPropagation()
-          setVisible(true)
-        }}
-        onKeyDown={(event) => event.stopPropagation()}
-      />
-    ),
-    cover,
+            className={classes.toggle}
+            aria-label="显示歌词"
+            title="点击显示歌词"
+            onClick={(event) => {
+              event.stopPropagation()
+              setVisible(true)
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+          />
+        ),
+        cover,
+      )}
+    </>
   )
 }
 

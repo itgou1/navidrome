@@ -1,0 +1,203 @@
+.share-player {
+  --share-lyric-active: #ffbc91;
+  --paper: #f6e9d8;
+  --dim: #b8b7ba;
+}
+.share-player .react-jinke-music-player-mobile {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas: 'library' 'art' 'title' 'artist' 'seek' 'play' 'tools';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(96px, 1fr) auto auto auto auto auto;
+  gap: clamp(5px, 1.7vh, 16px);
+  justify-items: stretch;
+  padding: max(16px, env(safe-area-inset-top)) clamp(18px, 5vw, 48px)
+    max(12px, env(safe-area-inset-bottom));
+  background: radial-gradient(
+    ellipse at 40% 30%,
+    #202b3c,
+    #101827 65%,
+    #101521
+  ) !important;
+  color: var(--paper);
+  overflow-y: auto;
+}
+.share-library {
+  grid-area: library;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: clamp(16px, 2vw, 22px);
+}
+.share-library span {
+  color: var(--share-lyric-active);
+}
+.share-player .react-jinke-music-player-mobile-header {
+  grid-area: title;
+  justify-content: start;
+  min-width: 0;
+}
+.share-player .react-jinke-music-player-mobile-header-title {
+  padding: 0;
+  font-size: clamp(28px, 5vw, 52px);
+  font-weight: 600;
+  text-align: left;
+  color: var(--paper);
+}
+.share-player .react-jinke-music-player-mobile-singer {
+  grid-area: artist;
+  text-align: left;
+  padding: 0;
+  color: var(--dim);
+}
+.share-player .react-jinke-music-player-mobile-singer-name {
+  font-size: clamp(16px, 2vw, 22px);
+}
+.share-player .react-jinke-music-player-mobile-singer-name::before,
+.share-player .react-jinke-music-player-mobile-singer-name::after,
+.share-player .react-jinke-music-player-mobile-switch {
+  display: none;
+}
+.share-player .react-jinke-music-player-mobile-cover {
+  grid-area: art;
+  place-self: center;
+  position: relative;
+  width: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
+  max-height: 100%;
+  height: min(100%, calc(100vw - 2 * clamp(18px, 5vw, 48px)));
+  margin: 0;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.share-player .react-jinke-music-player-mobile-cover img.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  transform: none;
+  border-radius: inherit;
+}
+.share-player .share-lyrics-visible img {
+  visibility: hidden;
+}
+.share-verse {
+  display: none;
+}
+.share-player .react-jinke-music-player-mobile-progress {
+  grid-area: seek;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 3px;
+}
+.share-player .react-jinke-music-player-mobile-progress-bar {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.share-player .duration {
+  justify-self: end;
+}
+.share-player .rc-slider-track,
+.share-player .rc-slider-handle {
+  background-color: var(--share-lyric-active) !important;
+  border-color: var(--share-lyric-active) !important;
+}
+.share-player .rc-slider-rail {
+  background: #545765 !important;
+}
+.share-player .react-jinke-music-player-mobile-toggle {
+  grid-area: play;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 6vw, 50px);
+}
+.share-player .react-jinke-music-player-mobile-toggle .group {
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.share-player .react-jinke-music-player-mobile-toggle svg {
+  color: var(--paper) !important;
+}
+.share-player .react-jinke-music-player-mobile-toggle .play-btn svg {
+  color: var(--share-lyric-active) !important;
+  font-size: 58px;
+}
+.share-player .react-jinke-music-player-mobile-operation {
+  grid-area: tools;
+  align-self: center;
+}
+.share-player .react-jinke-music-player-mobile-operation .items {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0;
+}
+.share-player .react-jinke-music-player-mobile-operation .items .item {
+  flex: 0 1 auto;
+  min-width: 44px;
+}
+.share-player .react-jinke-music-player-mobile-operation .items svg {
+  color: var(--paper);
+}
+.share-volume-inline,
+.share-volume-popup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 160px;
+}
+.share-volume-popup {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: #293446;
+  border: 1px solid #475165;
+  padding: 8px 16px;
+  border-radius: 12px;
+}
+@media (min-width: 768px) {
+  .share-player .react-jinke-music-player-mobile {
+    grid-template-areas: 'art library' 'art title' 'art artist' 'art verse' 'art seek' 'art play' 'art tools';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(90px, 1fr) auto auto auto;
+    gap: clamp(8px, 2vh, 20px) clamp(32px, 5vw, 90px);
+    padding: clamp(24px, 9vh, 100px) max(5vw, calc((100vw - 1440px) / 2));
+  }
+  .share-player .react-jinke-music-player-mobile-cover {
+    width: 100%;
+    height: auto;
+    max-width: min(100%, 76vh);
+  }
+  .share-verse {
+    grid-area: verse;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5em;
+    overflow: hidden;
+    color: var(--dim);
+    font-size: clamp(16px, 1.65vw, 24px);
+  }
+  .share-verse p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .share-verse p[data-current='true'] {
+    color: var(--share-lyric-active);
+  }
+  .share-player .react-jinke-music-player-mobile-header-title,
+  .share-verse {
+    font-family: Georgia, 'Songti SC', serif;
+  }
+}

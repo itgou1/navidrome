@@ -1,50 +1,51 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import clsx from 'clsx'
 import { makeStyles } from '@material-ui/core/styles'
 import Slider from '@material-ui/core/Slider'
+import useMediaQuery from '@material-ui/core/useMediaQuery'
+import ClickAwayListener from '@material-ui/core/ClickAwayListener'
 import { GoMute, GoUnmute } from 'react-icons/go'
 
 const LIGHT = '.react-jinke-music-player-main.light-theme &'
 const muted = { color: 'hsla(0,0%,100%,.6)', [LIGHT]: { color: '#444' } }
 
-// Sizes mirror the player's progress row, so both bars line up
 const useStyle = makeStyles({
   row: {
-    order: -1,
-    flex: '0 0 100%',
+    position: 'relative',
+    order: 1,
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
     // Doubled to beat the player's `li { padding: 0 }` reset
-    '&&': { padding: '10px 0 14px' },
-  },
-  side: {
-    width: 55,
-    display: 'inline-flex',
+    '&&': { padding: '4px 0' },
   },
   button: {
     cursor: 'pointer',
     background: 'none',
     border: 0,
     padding: 0,
-    color: 'inherit',
-  },
-  mute: {
-    marginRight: 5,
+    width: 44,
+    height: 44,
+    display: 'inline-grid',
+    placeItems: 'center',
+    borderRadius: '50%',
+    fontSize: 18,
+    '&:active': { backgroundColor: 'rgba(128,128,128,.18)' },
     ...muted,
   },
   level: {
-    marginLeft: 5,
-    justifyContent: 'flex-end',
+    width: '4ch',
+    textAlign: 'right',
     fontSize: 12,
     fontVariantNumeric: 'tabular-nums',
     ...muted,
   },
   slider: {
-    flex: '1 1 auto',
+    flex: '0 1 120px',
     height: 4,
     padding: '13px 0',
-    color: '#31c27c',
+    color: 'var(--share-lyric-active)',
   },
   rail: {
     height: 4,
@@ -56,11 +57,10 @@ const useStyle = makeStyles({
     height: 4,
   },
   thumb: {
-    width: 14,
-    height: 14,
-    marginTop: -5,
-    marginLeft: -7,
-    border: '2px solid #fff',
+    width: 12,
+    height: 12,
+    marginTop: -4,
+    marginLeft: -6,
   },
 })
 
@@ -75,6 +75,9 @@ const VolumeControl = ({ onVolumeChange, onMutedChange }) => {
   const [adjustable, setAdjustable] = useState(true)
   const [volume, setVolume] = useState(1)
   const [isMuted, setMuted] = useState(false)
+  const compact = useMediaQuery('(max-width: 767px)')
+  const [expanded, setExpanded] = useState(false)
+  const popover = compact && adjustable
   const button = useRef(null)
 
   useEffect(() => {
@@ -114,43 +117,53 @@ const VolumeControl = ({ onVolumeChange, onMutedChange }) => {
     <button
       ref={button}
       type="button"
-      className={clsx(
-        classes.button,
-        adjustable && [classes.side, classes.mute],
-      )}
-      onClick={() => applyMuted(!isMuted)}
-      title={label}
-      aria-label={label}
+      className={classes.button}
+      onClick={() => (popover ? setExpanded(!expanded) : applyMuted(!isMuted))}
+      title={popover ? 'Volume' : label}
+      aria-expanded={popover ? expanded : undefined}
+      aria-label={popover ? 'Volume' : label}
     >
       {level === 0 ? <GoMute /> : <GoUnmute />}
     </button>
   )
 
-  if (!adjustable) {
-    return <li className="item">{muteButton}</li>
-  }
-
   return (
-    <li className={classes.row}>
-      {muteButton}
-      <Slider
-        classes={{
-          root: classes.slider,
-          rail: classes.rail,
-          track: classes.track,
-          thumb: classes.thumb,
+    <ClickAwayListener onClickAway={() => setExpanded(false)}>
+      <li
+        className={classes.row}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && expanded) {
+            setExpanded(false)
+            button.current.focus()
+          }
         }}
-        value={level}
-        onChange={handleChange}
-        min={0}
-        max={1}
-        step={0.01}
-        aria-label="Volume"
-      />
-      <span className={clsx(classes.side, classes.level)} aria-hidden="true">
-        {Math.round(level * 100)}%
-      </span>
-    </li>
+      >
+        {muteButton}
+        {adjustable && (!compact || expanded) && (
+          <div
+            className={compact ? 'share-volume-popup' : 'share-volume-inline'}
+          >
+            <Slider
+              classes={{
+                root: classes.slider,
+                rail: classes.rail,
+                track: classes.track,
+                thumb: classes.thumb,
+              }}
+              value={level}
+              onChange={handleChange}
+              min={0}
+              max={1}
+              step={0.01}
+              aria-label="Volume"
+            />
+            <span className={classes.level} aria-hidden="true">
+              {Math.round(level * 100)}%
+            </span>
+          </div>
+        )}
+      </li>
+    </ClickAwayListener>
   )
 }
 

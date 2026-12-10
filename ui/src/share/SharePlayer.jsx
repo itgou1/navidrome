@@ -6,6 +6,7 @@ import VolumeControl from './VolumeControl'
 
 import { makeStyles } from '@material-ui/core/styles'
 import ShareLyrics from './ShareLyrics'
+import './share-player.css'
 
 // How long the download button stays inert after a click. The browser needs a
 // moment to show its own download UI; until then the page looks unresponsive.
@@ -13,17 +14,18 @@ export const DOWNLOAD_FEEDBACK_MS = 5000
 
 const useStyle = makeStyles({
   player: {
-    '--share-lyric-active': '#70e3ac',
-    '&.light-theme': { '--share-lyric-active': '#157c4b' },
-    '& .react-jinke-music-player-mobile-cover': {
-      position: 'relative',
+    WebkitTapHighlightColor: 'transparent',
+    '&:focus:not(:focus-visible), & :focus:not(:focus-visible)': {
+      outline: 'none',
     },
-    '& .share-lyrics-visible img': { visibility: 'hidden' },
-    '& .react-jinke-music-player-mobile-cover.share-lyrics-visible': {
-      borderRadius: 0,
-      borderColor: 'transparent !important',
-      boxShadow: 'none !important',
+    '& button:focus-visible, & [role="slider"]:focus-visible': {
+      outline: '2px solid var(--share-lyric-active)',
+      outlineOffset: -2,
     },
+    '& button:active, & .react-jinke-music-player-mobile-toggle .group:active svg, & .items .item:active svg':
+      {
+        opacity: 0.7,
+      },
     '& .group .next-audio': {
       pointerEvents: (props) => props.single && 'none',
       opacity: (props) => props.single && 0.65,
@@ -31,28 +33,6 @@ const useStyle = makeStyles({
     '& .group.audio-download': {
       pointerEvents: (props) => props.downloading && 'none',
       opacity: (props) => props.downloading && 0.65,
-    },
-    // Free space goes evenly around the volume and icon rows, so the volume
-    // row sits halfway between the play buttons and the icons
-    '& .react-jinke-music-player-mobile-toggle': {
-      flexGrow: 0,
-      paddingBottom: 0,
-    },
-    '& .react-jinke-music-player-mobile-operation': {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-    '& .react-jinke-music-player-mobile-operation .items': {
-      flex: '1 1 auto',
-      flexWrap: 'wrap',
-      alignContent: 'space-evenly',
-    },
-    '@media (min-width: 768px)': {
-      '& .react-jinke-music-player-mobile > div:not(.react-jinke-music-player-mobile-cover)':
-        {
-          width: 768,
-          margin: 'auto',
-        },
     },
   },
 })
@@ -124,7 +104,7 @@ const SharePlayer = () => {
     showDownload: shareInfo?.downloadable && config.enableDownloads,
     showReload: false,
     showMediaSession: true,
-    theme: 'auto',
+    theme: 'dark',
     showThemeSwitch: false,
     restartCurrentOnPrev: true,
     remove: false,
@@ -142,7 +122,7 @@ const SharePlayer = () => {
           <ReactJkMusicPlayer
             {...options}
             ref={player}
-            className={classes.player}
+            className={classes.player + ' share-player'}
             customDownloader={customDownloader}
             getContainer={getContainer}
             onAudioProgress={updatePlayback}
